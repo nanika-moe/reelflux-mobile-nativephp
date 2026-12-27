@@ -47,7 +47,7 @@ vendor/bin/pest
 
 | Event | Result |
 | --- | --- |
-| Push to a branch, or a pull request from a fork | Format check, tests, and `Reelflux.apk` as an artifact of the run |
+| Push to a branch, or a pull request from a fork | Format check, tests, `Reelflux.apk` as an artifact of the run, and a start test of the APK on an Android emulator |
 | Push to `main` | The same, and the APK replaces the one in the [`latest-build`](../../releases/tag/latest-build) pre-release |
 | Push of a `v*` tag (for example `v1.1.0`) | The same, and a GitHub Release with the APK and an unsigned IPA |
 

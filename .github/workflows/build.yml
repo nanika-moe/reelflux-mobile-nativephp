@@ -168,7 +168,7 @@ jobs:
           retention-days: 14
 
   latest-build:
-    needs: android
+    needs: android-start
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -191,7 +191,7 @@ jobs:
             --notes "Automatic Android build of $GITHUB_SHA. The next push to main replaces it."
 
   release:
-    needs: [android, ios]
+    needs: [android-start, ios]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
@@ -200,6 +200,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: dist
+          pattern: "{android,ios}"
           merge-multiple: true
       - name: Create the release
         env:
