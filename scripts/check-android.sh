@@ -13,6 +13,8 @@ save_evidence() {
 }
 trap save_evidence EXIT
 
+# A slow emulator can show "Pixel Launcher isn't responding" over the app.
+adb shell settings put global hide_error_dialogs 1
 adb install -r dist/Reelflux.apk
 adb logcat -c
 adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1 >/dev/null
@@ -29,8 +31,9 @@ for attempt in $(seq 1 30); do
   fi
 done
 
-if ! adb shell pidof "$APP_ID" >/dev/null; then
-  echo "ERROR: The app stopped after the start." >&2
+adb logcat -d > dist/android-log.txt
+if ! adb shell pidof "$APP_ID" >/dev/null || grep -Eq "ANR in $APP_ID|Process: $APP_ID," dist/android-log.txt; then
+  echo "ERROR: The app stopped or did not respond after the start." >&2
   exit 1
 fi
 
