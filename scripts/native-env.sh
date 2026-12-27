@@ -39,13 +39,13 @@ set_env() {
   export "$key=${value//\"/}"
 }
 
-set_env APP_NAME '"Reelflux"'
+set_env APP_NAME '"Reelflux-N"'
 set_env APP_ENV production
 set_env APP_DEBUG false
 set_env NATIVEPHP_APP_ID "${NATIVEPHP_APP_ID:-moe.nanika.reelflux.nativephp}"
 set_env NATIVEPHP_APP_VERSION "\"${NATIVEPHP_APP_VERSION:-1.0.0}\""
 set_env NATIVEPHP_APP_VERSION_CODE "\"${NATIVEPHP_APP_VERSION_CODE:-1}\""
-set_env NATIVEPHP_DEEPLINK_SCHEME reelflux
+set_env NATIVEPHP_DEEPLINK_SCHEME reelflux-n
 set_env NATIVEPHP_APPEARANCE dark
 set_env REELFLUX_WEB_URL https://reelflux.nanika.moe
 set_env REELFLUX_API_URL https://mobile-api.nanika.moe

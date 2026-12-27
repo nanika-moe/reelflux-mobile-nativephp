@@ -61,7 +61,7 @@ return [
     |
     */
 
-    'deeplink_scheme' => env('NATIVEPHP_DEEPLINK_SCHEME', 'reelflux'),
+    'deeplink_scheme' => env('NATIVEPHP_DEEPLINK_SCHEME', 'reelflux-n'),
 
     /*
     |--------------------------------------------------------------------------

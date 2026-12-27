@@ -4,7 +4,7 @@ return [
     'web_base_url' => rtrim((string) env('REELFLUX_WEB_URL', 'https://reelflux.nanika.moe'), '/'),
     'api_base_url' => rtrim((string) env('REELFLUX_API_URL', 'https://mobile-api.nanika.moe'), '/'),
     'discord_url' => (string) env('REELFLUX_DISCORD_URL', 'https://discord.gg/R5xtRUZyK7'),
-    'deeplink_scheme' => (string) env('NATIVEPHP_DEEPLINK_SCHEME', 'reelflux'),
+    'deeplink_scheme' => (string) env('NATIVEPHP_DEEPLINK_SCHEME', 'reelflux-n'),
     'dramatip_hosts' => [
         'https://www.dramatip.net',
         'https://www.dramaexpress.net',

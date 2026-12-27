@@ -50,8 +50,8 @@ TARGET_APP="$BUILD_DIR/Payload/$(basename "$APP_BUNDLE")"
 ditto "$APP_BUNDLE" "$TARGET_APP"
 
 if [ -f "$TARGET_APP/Info.plist" ]; then
-  /usr/libexec/PlistBuddy -c "Set :CFBundleName Reelflux" "$TARGET_APP/Info.plist" \
-    || /usr/libexec/PlistBuddy -c "Add :CFBundleName string Reelflux" "$TARGET_APP/Info.plist"
+  /usr/libexec/PlistBuddy -c "Set :CFBundleName $APP_NAME" "$TARGET_APP/Info.plist" \
+    || /usr/libexec/PlistBuddy -c "Add :CFBundleName string $APP_NAME" "$TARGET_APP/Info.plist"
   /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" "$TARGET_APP/Info.plist" \
     || /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$TARGET_APP/Info.plist"
 fi

@@ -374,7 +374,7 @@
             <native:divider class="bg-theme-outline-variant" />
             <native:row class="w-full items-center justify-between py-1">
                 <native:text class="text-[11] font-mono text-theme-muted">
-                    Reelflux · Short Dramas
+                    Reelflux-N · Short Dramas
                 </native:text>
                 <native:text class="text-[11] font-mono text-theme-muted">
                     @ios

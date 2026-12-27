@@ -1,4 +1,4 @@
-# Reelflux Mobile
+# Reelflux-N
 
 NativePHP Mobile app for [Reelflux](https://reelflux.nanika.moe), targeting Android and iOS with signed self-hosted OTA updates.
 
@@ -54,6 +54,7 @@ vendor/bin/pest
 - A push that changes only documentation does not start a build. A new push stops the build of an older push to the same branch.
 - The version name comes from the newest `v*` tag. The build number is the run number of the workflow.
 - The app ID is `moe.nanika.reelflux.nativephp`. Set `NATIVEPHP_APP_ID` to use a different one.
+- The app opens `reelflux-n://` links. The website accepts only links that it knows for the sign-in, so do not change it.
 - The IPA has no signature. Sign it with your own Apple certificate before you install it.
 
 Build on your own computer after `composer install`:

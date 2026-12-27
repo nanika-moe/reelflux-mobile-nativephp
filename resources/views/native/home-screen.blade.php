@@ -11,7 +11,7 @@
 
             <native:column class="gap-0">
                 <native:text class="text-[15] font-bold text-theme-on-surface leading-tight" max-lines="1">
-                    Reelflux
+                    Reelflux-N
                 </native:text>
                 <native:text class="text-[9] font-mono font-semibold uppercase tracking-widest text-theme-muted" max-lines="1">
                     Studio
