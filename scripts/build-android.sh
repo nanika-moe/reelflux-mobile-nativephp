@@ -67,5 +67,5 @@ rm -f "$APK_PATH"
   "$BUILD_DIR/aligned.apk"
 
 "$BUILD_TOOLS/apksigner" verify --print-certs "$APK_PATH"
-"$BUILD_TOOLS/aapt2" dump badging "$APK_PATH" | head -n 1
+"$BUILD_TOOLS/aapt2" dump badging "$APK_PATH" | sed -n 1p
 ls -lh "$APK_PATH"
