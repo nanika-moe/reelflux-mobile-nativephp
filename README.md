@@ -69,3 +69,7 @@ Signed OTA bundles are hosted directly on Cloudflare R2 at `https://ota.nanika.m
 | `OTA_SIGNING_PRIVATE_KEY_BASE64` | `update.yml` | Base64-encoded ECDSA P-256 private PEM key for OTA signing |
 | `CLOUDFLARE_API_TOKEN` | `update.yml` | R2 upload via `cf` CLI (optional if S3 keys are set) |
 | `OTA_S3_ENDPOINT` / `OTA_S3_ACCESS_KEY_ID` / `OTA_S3_SECRET_ACCESS_KEY` | `update.yml` | Direct S3-compatible R2 upload (optional alternative to `CLOUDFLARE_API_TOKEN`) |
+
+## License
+
+[MIT](LICENSE). The license does not cover the drama artwork in `docs/screenshots`, which belongs to its owners.
