@@ -2,6 +2,18 @@
 
 NativePHP Mobile app for [Reelflux](https://reelflux.nanika.moe), targeting Android and iOS with signed self-hosted OTA updates.
 
+> This is the old version (1.0.0), kept for reference. The current app is [reelflux-mobile](https://github.com/nanika-moe/reelflux-mobile), built with Expo.
+
+## Screenshots
+
+| Home | Series | Player |
+| --- | --- | --- |
+| <img src="docs/screenshots/home.jpg" width="260" alt="Home screen with Continue Watching, a featured drama and genres"> | <img src="docs/screenshots/series.jpg" width="260" alt="Series screen with the description and the episode grid"> | <img src="docs/screenshots/player.jpg" width="260" alt="Vertical video player with its controls"> |
+
+| Search | Archive | Account |
+| --- | --- | --- |
+| <img src="docs/screenshots/search.jpg" width="260" alt="Search screen with genres and recently watched dramas"> | <img src="docs/screenshots/archive.jpg" width="260" alt="Archive screen that asks for a Google sign-in"> | <img src="docs/screenshots/account.jpg" width="260" alt="Account screen with the playback settings"> |
+
 ## Requirements
 
 - PHP 8.6 (matches `nativephp.lock`) with `gd`, `zip`, `sodium`, `openssl`, and `sqlite3`
