@@ -26,11 +26,11 @@ concurrency:
   cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 jobs:
-  test:
+  version:
     # A pull request from a branch of this repository already has a push run.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
@@ -47,6 +47,14 @@ jobs:
           fi
           tag="${tag:-v1.0.0}"
           echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+  # Runs next to the builds to save time. The publish jobs wait for it.
+  test:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.5"
@@ -64,7 +72,7 @@ jobs:
         run: vendor/bin/pest
 
   android:
-    needs: test
+    needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -78,6 +86,14 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - name: Keep the Gradle downloads between builds
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('composer.lock', 'nativephp.lock', 'packages/*/nativephp.json') }}
+          restore-keys: gradle-
       - name: Install dependencies
         run: composer install --no-dev --no-interaction --prefer-dist
       - name: Make sure that a release has the release key
@@ -93,7 +109,7 @@ jobs:
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          NATIVEPHP_APP_VERSION: ${{ needs.test.outputs.version }}
+          NATIVEPHP_APP_VERSION: ${{ needs.version.outputs.version }}
           NATIVEPHP_APP_VERSION_CODE: ${{ github.run_number }}
         run: scripts/build-android.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -140,7 +156,7 @@ jobs:
           retention-days: 14
 
   ios:
-    needs: test
+    needs: version
     if: github.ref_type == 'tag' || inputs.ios
     runs-on: xcode-27
     timeout-minutes: 90
@@ -159,7 +175,7 @@ jobs:
         run: composer install --no-interaction --prefer-dist
       - name: Build the unsigned IPA
         env:
-          NATIVEPHP_APP_VERSION: ${{ needs.test.outputs.version }}
+          NATIVEPHP_APP_VERSION: ${{ needs.version.outputs.version }}
           NATIVEPHP_APP_VERSION_CODE: ${{ github.run_number }}
         run: scripts/build-ipa.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -170,7 +186,7 @@ jobs:
           retention-days: 14
 
   latest-build:
-    needs: android-start
+    needs: [test, android-start]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -193,7 +209,7 @@ jobs:
             --notes "Automatic Android build of $GITHUB_SHA. The next push to main replaces it."
 
   release:
-    needs: [android-start, ios]
+    needs: [test, android-start, ios]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
