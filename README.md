@@ -2,8 +2,6 @@
 
 NativePHP Mobile app for [Reelflux](https://reelflux.nanika.moe), targeting Android and iOS with signed self-hosted OTA updates.
 
-> This is the old version (1.0.0), kept for reference. The current app is [reelflux-mobile](https://github.com/nanika-moe/reelflux-mobile), built with Expo.
-
 ## Screenshots
 
 | Home | Series | Player |
