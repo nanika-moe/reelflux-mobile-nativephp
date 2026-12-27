@@ -48,7 +48,7 @@ return [
     |
     */
 
-    'app_id' => env('NATIVEPHP_APP_ID', 'moe.nanika.reelflux'),
+    'app_id' => env('NATIVEPHP_APP_ID', 'moe.nanika.reelflux.nativephp'),
 
     /*
     |--------------------------------------------------------------------------

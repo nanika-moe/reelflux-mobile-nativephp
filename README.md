@@ -17,7 +17,7 @@ NativePHP Mobile app for [Reelflux](https://reelflux.nanika.moe), targeting Andr
 - PHP 8.6 (matches `nativephp.lock`) with `gd`, `zip`, `sodium`, `openssl`, and `sqlite3`
 - Composer 2
 - macOS with Xcode for local iOS builds
-- Instabox CLI (`reelflux-android-sdk` snapshot) or local Android SDK/NDK for Android builds
+- JDK 21 and the Android SDK (`ANDROID_HOME`) for local Android builds
 
 ## Local Setup
 
@@ -41,29 +41,44 @@ vendor/bin/pest
 - `public/icon.png` — 1024×1024 opaque RGB PNG (no alpha channel) used for iOS AppIcon and Android adaptive launcher icons.
 - `public/splash.png` and `public/splash-dark.png` — 1280×1920 splash screens for iOS `LaunchImage` and Android density drawables.
 
-## Releases (Native Builds)
+## Builds and Releases
 
-Push a `v*` tag (for example `v1.0.0`) or run the **Release** workflow manually:
+`.github/workflows/build.yml` runs on GitHub-hosted machines:
 
-- **Android** (`scripts/instabox-build-android.sh`): boots an ephemeral Instabox sandbox from the `reelflux-android-sdk` snapshot, prepares NativePHP Android, builds `:app:assembleRelease`, signs with `apksigner` (`CN=Reelflux`), and saves `dist/Reelflux.apk`.
-- **iOS** (`scripts/build-ipa.sh`): runs on `xcode-27`, prepares NativePHP iOS, builds an unsigned Release `.app`, and packages `dist/Reelflux-unsigned.ipa` for signing via https://ipa.kapadiya.net.
-- Tagged runs publish both artifacts to a GitHub Release.
+| Event | Result |
+| --- | --- |
+| Push to a branch, or a pull request from a fork | Format check, tests, and `Reelflux.apk` as an artifact of the run |
+| Push to `main` | The same, and the APK replaces the one in the [`latest-build`](../../releases/tag/latest-build) pre-release |
+| Push of a `v*` tag (for example `v1.1.0`) | The same, and a GitHub Release with the APK and an unsigned IPA |
+
+- A push that changes only documentation does not start a build. A new push stops the build of an older push to the same branch.
+- The version name comes from the newest `v*` tag. The build number is the run number of the workflow.
+- The app ID is `moe.nanika.reelflux.nativephp`. Set `NATIVEPHP_APP_ID` to use a different one.
+- The IPA has no signature. Sign it with your own Apple certificate before you install it.
+
+Build on your own computer after `composer install`:
+
+```bash
+scripts/build-android.sh   # dist/Reelflux.apk
+scripts/build-ipa.sh       # dist/Reelflux-unsigned.ipa (macOS)
+```
+
+Without a release key, the APK gets a temporary key. Remove the installed app before you install the next such build.
 
 ## OTA Updates
 
 Signed OTA bundles are hosted directly on Cloudflare R2 at `https://ota.nanika.moe` (bucket `reelflux-ota`).
 
 - Trusted ECDSA P-256 public keys live in `.ota/public-keys.json` (tracked in Git) and are embedded into native builds alongside the compiled shell fingerprint by `nativephp:ota:sync-keys`. Private keys (`.ota/*.pem`) remain gitignored.
-- Pushes to `main` trigger `.github/workflows/update.yml`, which verifies that the native shell fingerprint still matches the latest `v*` tag, runs Pest, and publishes a signed OTA bundle via `php artisan ota:publish`.
-- If native plugins or compiled shell settings change, the workflow skips OTA publishing—tag a new `v*` release instead.
+- Run the **Update** workflow (`.github/workflows/update.yml`) manually to publish. It verifies that the native shell fingerprint still matches the latest `v*` tag, runs Pest, and publishes a signed OTA bundle via `php artisan ota:publish`.
+- If native plugins or compiled shell settings changed, the workflow stops. Tag a new `v*` release instead.
 
 ## GitHub Actions Secrets
 
 | Secret | Used By | Purpose |
 | --- | --- | --- |
-| `INSTABOX_API_KEY` | `release.yml` | Create ephemeral `reelflux-android-sdk` build sandboxes |
-| `ANDROID_KEYSTORE_BASE64` | `release.yml` | Base64-encoded release JKS keystore (`reelflux` alias) |
-| `ANDROID_KEYSTORE_PASSWORD` | `release.yml` | Password for the Android release keystore |
+| `ANDROID_KEYSTORE_BASE64` | `build.yml` | Base64-encoded release keystore (`reelflux` alias). Required for a `v*` tag |
+| `ANDROID_KEYSTORE_PASSWORD` | `build.yml` | Password for the Android release keystore |
 | `OTA_SIGNING_PRIVATE_KEY_BASE64` | `update.yml` | Base64-encoded ECDSA P-256 private PEM key for OTA signing |
 | `CLOUDFLARE_API_TOKEN` | `update.yml` | R2 upload via `cf` CLI (optional if S3 keys are set) |
 | `OTA_S3_ENDPOINT` / `OTA_S3_ACCESS_KEY_ID` / `OTA_S3_SECRET_ACCESS_KEY` | `update.yml` | Direct S3-compatible R2 upload (optional alternative to `CLOUDFLARE_API_TOKEN`) |

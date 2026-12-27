@@ -1,22 +1,8 @@
 name: Update
 
-# Publishes signed OTA bundles to https://ota.nanika.moe when PHP, views, or config change on main.
-# Changes to native plugins or shell config need a new v* tag release. See release.yml.
+# Publishes a signed OTA bundle to https://ota.nanika.moe. Manual only, because it changes installed apps.
+# Changes to native plugins or shell config need a new v* tag release. See build.yml.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "app/**"
-      - "bootstrap/**"
-      - "config/**"
-      - "database/**"
-      - "packages/**"
-      - "public/**"
-      - "resources/**"
-      - "routes/**"
-      - "composer.json"
-      - "composer.lock"
-      - "nativephp.lock"
   workflow_dispatch:
     inputs:
       release_version:
@@ -54,24 +40,20 @@ jobs:
         run: |
           tag="$(git tag --list 'v*' --sort=-v:refname | head -n 1)"
           if [ -z "$tag" ]; then
-            echo "::notice::No v* release tag exists yet. Tag a native release first."
-          elif [ "$(git rev-parse "$tag^{commit}")" = "$GITHUB_SHA" ] && [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ]; then
-            echo "::notice::$tag already contains this commit. Skipping OTA publish."
-          else
-            echo "tag=$tag" >> "$GITHUB_OUTPUT"
-            echo "base_version=${tag#v}" >> "$GITHUB_OUTPUT"
+            echo "::error::No v* release tag exists yet. Tag a native release first."
+            exit 1
           fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "base_version=${tag#v}" >> "$GITHUB_OUTPUT"
 
       - name: Setup PHP and Composer
-        if: steps.release.outputs.tag
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.5"
           extensions: gd, zip, sodium, openssl, sqlite3, pdo_sqlite
           tools: composer:v2
 
       - name: Install dependencies and prepare environment
-        if: steps.release.outputs.tag
         run: |
           composer install --no-interaction --prefer-dist
           cp .env.example .env
@@ -80,8 +62,6 @@ jobs:
           touch database/database.sqlite
 
       - name: Verify native shell fingerprint matches latest release tag
-        id: shell
-        if: steps.release.outputs.tag
         env:
           TAG: ${{ steps.release.outputs.tag }}
         run: |
@@ -102,23 +82,14 @@ jobs:
           echo "Shell fingerprint (HEAD): $now"
 
           if [ "$before" != "$now" ]; then
-            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-              echo "::error::Native shell fingerprint changed since $TAG ($before -> $now). Tag a new v* release instead of publishing an OTA update."
-              exit 1
-            fi
-            echo "::notice::Native shell fingerprint changed since $TAG ($before -> $now). Tag a new v* release instead of publishing an OTA update."
-            echo "compatible=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "compatible=true" >> "$GITHUB_OUTPUT"
-            echo "fingerprint=$now" >> "$GITHUB_OUTPUT"
+            echo "::error::Native shell fingerprint changed since $TAG ($before -> $now). Tag a new v* release instead of publishing an OTA update."
+            exit 1
           fi
 
       - name: Run test suite
-        if: steps.shell.outputs.compatible == 'true'
         run: vendor/bin/pest
 
       - name: Publish signed OTA update
-        if: steps.shell.outputs.compatible == 'true'
         env:
           BASE_VERSION: ${{ steps.release.outputs.base_version }}
           INPUT_RELEASE_VERSION: ${{ inputs.release_version }}
