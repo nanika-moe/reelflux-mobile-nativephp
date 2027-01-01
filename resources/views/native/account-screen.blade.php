@@ -334,12 +334,27 @@
                 </native:row>
 
                 @if ($otaHasPending)
-                    <native:row class="w-full items-center gap-2.5 px-3 py-2.5 rounded-xl bg-theme-primary/15 border border-theme-primary/40">
-                        <native:icon :ios="Ios::Sparkles" :android="Android::NewReleases" :size="18" class="text-theme-primary shrink-0" />
-                        <native:text class="text-xs font-semibold text-theme-on-surface flex-1 leading-snug">
-                            {{ $this->otaPendingBannerText() }}
-                        </native:text>
-                    </native:row>
+                    <native:column class="w-full gap-2.5 px-3 py-3 rounded-xl bg-theme-primary/15 border border-theme-primary/40">
+                        <native:row class="w-full items-center gap-2.5">
+                            <native:icon :ios="Ios::Sparkles" :android="Android::NewReleases" :size="18" class="text-theme-primary shrink-0" />
+                            <native:text class="text-xs font-semibold text-theme-on-surface flex-1 leading-snug">
+                                {{ $this->otaPendingBannerText() }}
+                            </native:text>
+                        </native:row>
+
+                        <native:button
+                            ref="account-ota-restart"
+                            variant="primary"
+                            size="md"
+                            class="w-full"
+                            :ios-icon="Ios::ArrowClockwise"
+                            :android-icon="Android::Refresh"
+                            @press="restartForUpdate"
+                            a11y-label="Restart Reelflux to apply update"
+                        >
+                            Restart
+                        </native:button>
+                    </native:column>
                 @endif
 
                 @if ($otaStatusMessage !== '')

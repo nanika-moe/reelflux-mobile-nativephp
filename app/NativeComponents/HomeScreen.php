@@ -11,6 +11,7 @@ use Illuminate\View\View;
 use Native\Mobile\Attributes\Lazy;
 use Native\Mobile\Edge\NativeComponent;
 use Native\Mobile\Facades\Dialog;
+use Nativephp\MobileOta\Facades\Ota;
 use Throwable;
 
 #[Lazy]
@@ -18,7 +19,13 @@ class HomeScreen extends NativeComponent
 {
     public const string SETTING_LAST_HISTORY_SYNC_MS = 'history.last_sync_at_ms';
 
+    public const string SETTING_LAST_OTA_CHECK_MS = 'ota.last_check_at_ms';
+
     private const int HISTORY_SYNC_THROTTLE_MS = 30_000;
+
+    private const int OTA_CHECK_THROTTLE_MS = 3_600_000;
+
+    private const int OTA_CHECK_TIMEOUT_SECONDS = 360;
 
     private const int SPOTLIGHT_LIMIT = 5;
 
@@ -33,6 +40,14 @@ class HomeScreen extends NativeComponent
     public bool $hasNextPage = true;
 
     public bool $isSignedIn = false;
+
+    public bool $otaHasPending = false;
+
+    public string $otaPendingReleaseVersion = '';
+
+    public bool $otaNoticeDismissed = false;
+
+    private bool $otaChecking = false;
 
     /**
      * @var array{id: string, name: string, email: string, image: ?string}|null
@@ -64,21 +79,51 @@ class HomeScreen extends NativeComponent
     public function mount(): void
     {
         $this->reloadLocalState();
+        $this->refreshOtaPendingState();
 
         if ($this->isSignedIn) {
             $this->dispatchRemoteSync(forceSync: false);
         }
 
+        $this->dispatchBackgroundOtaCheckIfDue();
         $this->loadCatalog();
     }
 
     public function onResume(): void
     {
         $this->reloadLocalState();
+        $this->refreshOtaPendingState();
 
         if ($this->isSignedIn) {
             $this->dispatchRemoteSync(forceSync: false);
         }
+
+        $this->dispatchBackgroundOtaCheckIfDue();
+    }
+
+    public function dismissOtaNotice(): void
+    {
+        $this->otaNoticeDismissed = true;
+    }
+
+    public function restartForUpdate(): void
+    {
+        try {
+            $result = Ota::apply(['restart' => true]);
+
+            if (($result['applied'] ?? false) === true) {
+                $version = trim((string) ($result['release_version'] ?? $this->otaPendingReleaseVersion));
+                $label = $version !== '' ? 'v'.ltrim($version, 'vV') : 'the update';
+                $this->otaNoticeDismissed = true;
+                $this->showToast("Close and reopen Reelflux to finish applying {$label}");
+
+                return;
+            }
+        } catch (Throwable) {
+            // Fall through to generic guidance toast.
+        }
+
+        $this->showToast('Close and reopen Reelflux to finish updating');
     }
 
     public function selectCategory(string $categoryId, ?bool $selected = null): void
@@ -306,6 +351,10 @@ class HomeScreen extends NativeComponent
             ? sprintf('%02d / %02d', min($this->spotlightIndex, $spotlightCount - 1) + 1, $spotlightCount)
             : null;
 
+        $otaUpdateLabel = $this->otaPendingReleaseVersion !== ''
+            ? 'Update v'.ltrim($this->otaPendingReleaseVersion, 'vV').' ready'
+            : 'Update ready';
+
         return view('native.home-screen', [
             'categories' => $categories,
             'activeCategoryLabel' => $activeCategoryLabel,
@@ -324,6 +373,7 @@ class HomeScreen extends NativeComponent
             'spotlightCounter' => $spotlightCounter,
             'itemRows' => array_chunk($this->items, 2),
             'userInitial' => $this->userInitial(),
+            'otaUpdateLabel' => $otaUpdateLabel,
         ]);
     }
 
@@ -345,6 +395,120 @@ class HomeScreen extends NativeComponent
         } catch (Throwable) {
             $this->continueWatching = [];
         }
+    }
+
+    private function refreshOtaPendingState(): void
+    {
+        try {
+            $status = Ota::status();
+        } catch (Throwable) {
+            return;
+        }
+
+        if (($status['has_pending_update'] ?? false) === true) {
+            $pendingVersion = trim((string) ($status['pending_release_version'] ?? ''));
+
+            if ($pendingVersion !== '' && $pendingVersion !== $this->otaPendingReleaseVersion) {
+                $this->otaNoticeDismissed = false;
+            }
+
+            $this->otaHasPending = true;
+            $this->otaPendingReleaseVersion = $pendingVersion;
+        } else {
+            $this->otaHasPending = false;
+            $this->otaPendingReleaseVersion = '';
+        }
+    }
+
+    private function dispatchBackgroundOtaCheckIfDue(): void
+    {
+        if ($this->otaChecking || $this->otaHasPending || ! $this->hasConfiguredOtaEndpoint()) {
+            return;
+        }
+
+        try {
+            $status = Ota::status();
+
+            if (($status['is_debug_bundle'] ?? false) === true || ($status['has_pending_update'] ?? false) === true) {
+                return;
+            }
+        } catch (Throwable) {
+            return;
+        }
+
+        $nowMs = now()->getTimestampMs();
+        $lastCheckRaw = AppSetting::getValue(self::SETTING_LAST_OTA_CHECK_MS);
+
+        if ($lastCheckRaw !== null && is_numeric($lastCheckRaw)) {
+            $elapsedMs = $nowMs - (int) $lastCheckRaw;
+
+            if ($elapsedMs >= 0 && $elapsedMs < self::OTA_CHECK_THROTTLE_MS) {
+                return;
+            }
+        }
+
+        AppSetting::setValue(self::SETTING_LAST_OTA_CHECK_MS, (string) $nowMs);
+        $this->otaChecking = true;
+
+        $this->async(static function (): array {
+            $check = Ota::check();
+
+            if (($check['pending'] ?? false) === true) {
+                return [
+                    'ready' => true,
+                    'version' => trim((string) ($check['pending_release_version'] ?? $check['release_version'] ?? '')),
+                ];
+            }
+
+            if (($check['available'] ?? false) !== true) {
+                return ['ready' => false];
+            }
+
+            $download = Ota::download($check);
+
+            if (($download['downloaded'] ?? false) !== true) {
+                return ['ready' => false];
+            }
+
+            $apply = Ota::apply(['restart' => false]);
+
+            if (($apply['applied'] ?? false) !== true) {
+                return ['ready' => false];
+            }
+
+            return [
+                'ready' => true,
+                'version' => trim((string) ($apply['release_version'] ?? $download['release_version'] ?? $check['release_version'] ?? '')),
+            ];
+        })
+            ->timeout(self::OTA_CHECK_TIMEOUT_SECONDS)
+            ->finished(function (mixed $result): void {
+                $this->otaChecking = false;
+
+                if (is_array($result) && ($result['ready'] ?? false) === true) {
+                    $this->otaHasPending = true;
+                    $this->otaPendingReleaseVersion = trim((string) ($result['version'] ?? ''));
+                    $this->otaNoticeDismissed = false;
+                }
+            })
+            ->failed(function (): void {
+                $this->otaChecking = false;
+            });
+    }
+
+    private function hasConfiguredOtaEndpoint(): bool
+    {
+        foreach ([
+            config('nativephp-ota.endpoint'),
+            config('ota.endpoint'),
+            config('nativephp.ota.endpoint'),
+        ] as $candidate) {
+            if (is_string($candidate) && trim($candidate) !== '') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function dispatchRemoteSync(bool $forceSync = false): void

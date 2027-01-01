@@ -242,6 +242,27 @@ class AccountScreen extends NativeComponent
         $task->start();
     }
 
+    public function restartForUpdate(): void
+    {
+        try {
+            $result = Ota::apply(['restart' => true]);
+
+            if (($result['applied'] ?? false) === true) {
+                $version = trim((string) ($result['release_version'] ?? $this->otaPendingReleaseVersion));
+                $label = $version !== '' ? 'v'.ltrim($version, 'vV') : 'the update';
+                $this->otaStatusMessage = "Close and reopen Reelflux to finish applying {$label}";
+                $this->showToast($this->otaStatusMessage);
+
+                return;
+            }
+        } catch (Throwable) {
+            // Fall through to generic guidance toast.
+        }
+
+        $this->otaStatusMessage = 'Close and reopen Reelflux to finish updating';
+        $this->showToast($this->otaStatusMessage);
+    }
+
     public function rollbackUpdate(): void
     {
         if ($this->otaRollingBack) {

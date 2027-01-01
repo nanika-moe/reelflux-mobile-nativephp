@@ -1,7 +1,9 @@
 <?php
 
 use App\NativeComponents\AccountScreen;
+use App\NativeComponents\HomeScreen;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Native\Mobile\AsyncTask;
 use Native\Mobile\Support\AsyncTaskRegistry;
 use Native\Mobile\Testing\Native;
@@ -246,4 +248,72 @@ it('shows build number and short commit for bundled shell releases', function ()
     Native::test(AccountScreen::class)
         ->assertSee('v1.1.0')
         ->assertSee('Bundled shell · build 11 · 6938889');
+});
+
+it('automatically checks for OTA updates on HomeScreen and shows a Restart popup bar', function (): void {
+    $releaseUuid = '01950000-0000-7000-8000-000000000999';
+
+    Http::fake([
+        '*' => Http::response('<html><body></body></html>', 200),
+    ]);
+
+    $bridge = Native::fakeBridge()
+        ->fakeOtaStatus([
+            'shell_version' => '1.1.0',
+            'has_pending_update' => false,
+            'can_rollback' => false,
+        ])
+        ->fakeOtaUpdateAvailable([
+            'release_uuid' => $releaseUuid,
+            'release_version' => '1.1.2',
+            'download_url' => 'https://ota.reelflux.test/releases/'.$releaseUuid.'.zip',
+            'sha256' => str_repeat('c', 64),
+            'size' => 4096,
+            'key_id' => 'reelflux-1',
+            'signature' => 'MEUCIQ==',
+        ])
+        ->respondTo('Ota.Download', [
+            'downloaded' => true,
+            'verified' => true,
+            'release_uuid' => $releaseUuid,
+            'release_version' => '1.1.2',
+        ])
+        ->respondTo('Ota.Apply', [
+            'applied' => true,
+            'staged' => true,
+            'requires_restart' => true,
+            'release_uuid' => $releaseUuid,
+            'release_version' => '1.1.2',
+        ]);
+
+    $screen = Native::test(HomeScreen::class)
+        ->assertSet('otaHasPending', true)
+        ->assertSet('otaPendingReleaseVersion', '1.1.2')
+        ->assertSee('Update v1.1.2 ready')
+        ->assertSee('Later')
+        ->assertSee('Restart');
+
+    $screen->call('restartForUpdate')
+        ->assertSet('otaNoticeDismissed', true);
+
+    $bridge->assertCalled('Ota.Apply', fn (array $params): bool => ($params['restart'] ?? null) === true);
+});
+
+it('lets the user dismiss the HomeScreen update bar with Later', function (): void {
+    Http::fake([
+        '*' => Http::response('<html><body></body></html>', 200),
+    ]);
+
+    Native::fakeBridge()->fakeOtaStatus([
+        'shell_version' => '1.1.0',
+        'has_pending_update' => true,
+        'pending_release_version' => '1.1.2',
+        'can_rollback' => true,
+    ]);
+
+    Native::test(HomeScreen::class)
+        ->assertSee('Update v1.1.2 ready')
+        ->call('dismissOtaNotice')
+        ->assertSet('otaNoticeDismissed', true)
+        ->assertDontSee('Update v1.1.2 ready');
 });

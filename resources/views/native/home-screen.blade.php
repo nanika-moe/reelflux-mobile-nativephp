@@ -596,4 +596,35 @@
             </native:column>
         </native:column>
     </native:refreshable>
+
+    @if ($otaHasPending && ! $otaNoticeDismissed)
+        <native:row class="w-full px-4 py-2.5 bg-theme-surface border-t border-theme-outline-variant items-center gap-2">
+            <native:row class="flex-1 items-center gap-2">
+                <native:icon :ios="Ios::Sparkles" :android="Android::NewReleases" :size="18" class="text-theme-primary shrink-0" />
+                <native:text class="text-sm font-bold text-theme-on-surface flex-1" max-lines="1">
+                    {{ $otaUpdateLabel }}
+                </native:text>
+            </native:row>
+
+            <native:button
+                ref="ota-notice-later"
+                variant="secondary"
+                size="sm"
+                @press="dismissOtaNotice"
+                a11y-label="Dismiss update notice"
+            >
+                Later
+            </native:button>
+
+            <native:button
+                ref="ota-notice-restart"
+                variant="primary"
+                size="sm"
+                @press="restartForUpdate"
+                a11y-label="Restart app to apply update"
+            >
+                Restart
+            </native:button>
+        </native:row>
+    @endif
 </native:column>
