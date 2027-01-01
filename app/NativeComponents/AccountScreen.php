@@ -52,9 +52,15 @@ class AccountScreen extends NativeComponent
 
     public string $otaShellVersion = 'DEBUG';
 
+    public string $otaShellBuild = '';
+
+    public string $otaShellCommit = '';
+
     public string $otaCurrentReleaseVersion = '';
 
     public string $otaCurrentReleaseUuid = '';
+
+    public string $otaCurrentReleaseCommit = '';
 
     public bool $otaHasPending = false;
 
@@ -261,6 +267,7 @@ class AccountScreen extends NativeComponent
                 $this->otaCanRollback = false;
                 $this->otaCurrentReleaseVersion = '';
                 $this->otaCurrentReleaseUuid = '';
+                $this->otaCurrentReleaseCommit = '';
                 $this->otaStatusMessage = $requiresRestart
                     ? 'Bundled version restored · Close and reopen Reelflux to finish'
                     : 'Pending update cleared';
@@ -304,6 +311,65 @@ class AccountScreen extends NativeComponent
         }
 
         return '';
+    }
+
+    public function otaIsActive(): bool
+    {
+        return $this->otaCurrentReleaseVersion !== '' || $this->otaCurrentReleaseUuid !== '';
+    }
+
+    public function otaPrimaryVersionLabel(): string
+    {
+        if ($this->otaCurrentReleaseVersion !== '') {
+            return 'v'.ltrim($this->otaCurrentReleaseVersion, 'vV');
+        }
+
+        if ($this->otaCurrentReleaseUuid !== '') {
+            return 'OTA '.substr($this->otaCurrentReleaseUuid, 0, 8);
+        }
+
+        return $this->otaShellVersionLabel();
+    }
+
+    public function otaVersionSubtitle(): string
+    {
+        if ($this->otaIsActive()) {
+            $parts = ['Shell '.$this->otaShellVersionLabel()];
+
+            if ($this->otaCurrentReleaseCommit !== '') {
+                $parts[] = 'commit '.$this->otaCurrentReleaseCommit;
+            }
+
+            return implode(' · ', $parts);
+        }
+
+        $isDebug = trim($this->otaShellVersion) === '' || strcasecmp(trim($this->otaShellVersion), 'DEBUG') === 0;
+        $meta = [];
+
+        if (! $isDebug && $this->otaShellBuild !== '') {
+            $meta[] = 'build '.$this->otaShellBuild;
+        }
+
+        if ($this->otaShellCommit !== '') {
+            $meta[] = $this->otaShellCommit;
+        }
+
+        if ($meta !== []) {
+            return 'Bundled shell · '.implode(' · ', $meta);
+        }
+
+        return 'Installed app shell';
+    }
+
+    public function otaPendingBannerText(): string
+    {
+        if ($this->otaPendingReleaseVersion !== '') {
+            $version = 'v'.ltrim($this->otaPendingReleaseVersion, 'vV');
+
+            return "Update {$version} ready · Close and reopen Reelflux to finish";
+        }
+
+        return 'Update ready · Close and reopen Reelflux to finish';
     }
 
     public function userInitial(): string
@@ -422,22 +488,35 @@ class AccountScreen extends NativeComponent
 
         $currentReleaseVersion = trim((string) ($status['current_release_version'] ?? ''));
         $currentReleaseUuid = trim((string) ($status['current_release_uuid'] ?? ''));
+        $currentReleaseCommit = trim((string) ($status['current_release_commit'] ?? ''));
+        $otaMetadata = $this->readInstalledOtaMetadata();
 
-        if ($currentReleaseVersion === '' || $currentReleaseUuid === '') {
-            $otaMetadata = $this->readInstalledOtaMetadata();
-
-            if ($currentReleaseVersion === '') {
-                $currentReleaseVersion = trim((string) ($otaMetadata['release_version'] ?? ''));
-            }
-
-            if ($currentReleaseUuid === '') {
-                $currentReleaseUuid = trim((string) ($otaMetadata['release_uuid'] ?? ''));
-            }
+        if ($currentReleaseVersion === '') {
+            $currentReleaseVersion = trim((string) ($otaMetadata['release_version'] ?? ''));
         }
 
+        if ($currentReleaseUuid === '') {
+            $currentReleaseUuid = trim((string) ($otaMetadata['release_uuid'] ?? ''));
+        }
+
+        if ($currentReleaseCommit === '') {
+            $currentReleaseCommit = trim((string) ($otaMetadata['commit'] ?? ''));
+        }
+
+        $rawBuild = config('nativephp.version_code', 1);
+        $buildNumber = is_numeric($rawBuild) ? (int) $rawBuild : 0;
+        $rawShellCommit = trim((string) config('reelflux.shell_commit', ''));
+
         $this->otaShellVersion = $shellVersion !== '' ? $shellVersion : 'DEBUG';
+        $this->otaShellBuild = $buildNumber > 1 ? (string) $buildNumber : '';
+        $this->otaShellCommit = preg_match('/^[0-9a-f]{7,40}$/i', $rawShellCommit) === 1
+            ? strtolower(substr($rawShellCommit, 0, 7))
+            : '';
         $this->otaCurrentReleaseVersion = $currentReleaseVersion;
         $this->otaCurrentReleaseUuid = $currentReleaseUuid;
+        $this->otaCurrentReleaseCommit = preg_match('/^[0-9a-f]{7,40}$/i', $currentReleaseCommit) === 1
+            ? strtolower(substr($currentReleaseCommit, 0, 7))
+            : '';
         $this->otaHasPending = (bool) ($status['has_pending_update'] ?? false);
         $this->otaPendingReleaseVersion = trim((string) ($status['pending_release_version'] ?? ''));
         $this->otaCanRollback = (bool) ($status['can_rollback'] ?? false);

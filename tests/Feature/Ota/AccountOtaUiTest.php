@@ -56,14 +56,16 @@ it('reports up-to-date status when no newer OTA release exists', function (): vo
         ->fakeOtaStatus([
             'shell_version' => '1.0.0',
             'current_release_version' => '1.0.2',
+            'current_release_commit' => '69388890adfacdec41af160d1793a848429b1be5',
             'has_pending_update' => false,
             'can_rollback' => true,
         ])
         ->fakeOtaUpToDate();
 
     Native::test(AccountScreen::class)
-        ->assertSee('v1.0.0')
-        ->assertSee('OTA v1.0.2')
+        ->assertSee('v1.0.2')
+        ->assertSee('Shell v1.0.0 · commit 6938889')
+        ->assertSee('OTA')
         ->assertSee('Restore Bundled Version')
         ->call('checkForUpdates')
         ->assertSet('otaStatusMessage', "You're on the latest version");
@@ -116,7 +118,7 @@ it('downloads and stages a verified OTA update and supports restoring the bundle
         ->assertSet('otaCanRollback', true)
         ->assertSet('otaPendingReleaseVersion', '1.0.3')
         ->assertSet('otaStatusMessage', 'Update v1.0.3 ready · Close and reopen app')
-        ->assertSee('Update ready · Close and reopen Reelflux to finish')
+        ->assertSee('Update v1.0.3 ready · Close and reopen Reelflux to finish')
         ->assertSee('Restore Bundled Version');
 
     $async->assertDispatchedTimes(1);
@@ -226,4 +228,22 @@ it('keeps the check button locked on return while the check still runs', functio
 
     $component->call('onResume')
         ->assertSet('otaChecking', false);
+});
+
+it('shows build number and short commit for bundled shell releases', function (): void {
+    config([
+        'nativephp.version' => '1.1.0',
+        'nativephp.version_code' => 11,
+        'reelflux.shell_commit' => '69388890adfacdec41af160d1793a848429b1be5',
+    ]);
+
+    Native::fakeBridge()->fakeOtaStatus([
+        'shell_version' => '1.1.0',
+        'has_pending_update' => false,
+        'can_rollback' => false,
+    ]);
+
+    Native::test(AccountScreen::class)
+        ->assertSee('v1.1.0')
+        ->assertSee('Bundled shell · build 11 · 6938889');
 });

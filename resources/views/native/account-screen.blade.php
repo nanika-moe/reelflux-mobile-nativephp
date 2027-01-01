@@ -313,10 +313,6 @@
                 </native:text>
             </native:row>
 
-            @php
-                $activeOtaLabel = $this->otaActiveReleaseLabel();
-            @endphp
-
             <native:column class="w-full bg-theme-surface border border-theme-outline-variant rounded-2xl p-4 gap-3.5">
                 <native:row class="w-full items-center gap-3">
                     <native:column class="w-[42] h-[42] rounded-xl bg-theme-primary/15 border border-theme-primary/40 items-center justify-center shrink-0">
@@ -325,15 +321,15 @@
 
                     <native:column class="flex-1 gap-0.5">
                         <native:text class="text-sm font-bold text-theme-on-surface" max-lines="1">
-                            {{ $this->otaShellVersionLabel() }}
+                            {{ $this->otaPrimaryVersionLabel() }}
                         </native:text>
                         <native:text class="text-xs text-theme-on-surface-variant" max-lines="1">
-                            Installed app shell
+                            {{ $this->otaVersionSubtitle() }}
                         </native:text>
                     </native:column>
 
-                    @if ($activeOtaLabel !== '')
-                        <native:badge :label="$activeOtaLabel" variant="success" />
+                    @if ($this->otaIsActive())
+                        <native:badge label="OTA" variant="success" />
                     @endif
                 </native:row>
 
@@ -341,7 +337,7 @@
                     <native:row class="w-full items-center gap-2.5 px-3 py-2.5 rounded-xl bg-theme-primary/15 border border-theme-primary/40">
                         <native:icon :ios="Ios::Sparkles" :android="Android::NewReleases" :size="18" class="text-theme-primary shrink-0" />
                         <native:text class="text-xs font-semibold text-theme-on-surface flex-1 leading-snug">
-                            Update ready · Close and reopen Reelflux to finish
+                            {{ $this->otaPendingBannerText() }}
                         </native:text>
                     </native:row>
                 @endif
@@ -386,7 +382,7 @@
             <native:divider class="bg-theme-outline-variant" />
             <native:row class="w-full items-center justify-between py-1">
                 <native:text class="text-xs font-medium text-theme-muted">
-                    Reelflux · Vertical Dramas
+                    Reelflux · {{ $this->otaPrimaryVersionLabel() }}
                 </native:text>
                 <native:text class="text-xs font-medium text-theme-muted">
                     @ios
