@@ -20,10 +20,17 @@ class ArchiveScreen extends NativeComponent
 
     public bool $signedIn = false;
 
+    public string $filter = 'all';
+
     /**
-     * @var list<array{slug: string, title: string, poster: string, episodeNumber: int, episodesCount: int, archivedAt: int}>
+     * @var list<array{slug: string, title: string, poster: string, episodeNumber: int, episodesCount: int, watched?: list<int>, resumeSeconds?: int, archivedAt: int}>
      */
     public array $items = [];
+
+    /**
+     * @var list<array{slug: string, title: string, poster: string, episodeNumber: int, episodesCount: int, watched: list<int>, resumeSeconds: int, updatedAt: int, deleted: bool, dirty: bool, synced: bool}>
+     */
+    public array $historyItems = [];
 
     public function mount(): void
     {
@@ -43,9 +50,31 @@ class ArchiveScreen extends NativeComponent
         }
     }
 
+    public function setFilter(string $filter): void
+    {
+        $this->filter = $filter === 'archived' ? 'archived' : 'all';
+    }
+
     public function signInWithGoogle(): void
     {
         app(ReelfluxSyncClient::class)->startGoogleSignIn();
+    }
+
+    public function watchEntry(string $slug, int $episodeNumber, bool $archived = false): void
+    {
+        if ($archived) {
+            $this->restoreAndPlay($slug);
+
+            return;
+        }
+
+        $cleanSlug = trim($slug);
+
+        if ($cleanSlug === '') {
+            return;
+        }
+
+        $this->navigate('/watch/'.rawurlencode($cleanSlug).'/'.max(1, $episodeNumber));
     }
 
     public function restoreAndPlay(string $slug): void
@@ -70,7 +99,7 @@ class ArchiveScreen extends NativeComponent
 
         if ($restored !== null) {
             $title = trim((string) ($restored['title'] ?? $meta['title'] ?? $slug));
-            $this->showToast('Restored "'.$title.'" to Continue Watching');
+            $this->showToast('Restored "'.$title.'" to Up next');
         }
     }
 
@@ -95,6 +124,31 @@ class ArchiveScreen extends NativeComponent
         return 'Archived '.$date->format('M j');
     }
 
+    /**
+     * @return array{month: string, day: string, year: ?string}
+     */
+    public function formatDiaryDateParts(int $timestamp): array
+    {
+        $date = $timestamp > 0
+            ? Carbon::createFromTimestamp($timestamp > 1_000_000_000_000 ? intdiv($timestamp, 1000) : $timestamp)
+            : now();
+
+        return [
+            'month' => $date->format('M'),
+            'day' => $date->format('d'),
+            'year' => $date->year !== now()->year ? (string) $date->year : null,
+        ];
+    }
+
+    public function formatDuration(int $seconds): string
+    {
+        $clamped = max(0, $seconds);
+        $minutes = intdiv($clamped, 60);
+        $remainder = $clamped % 60;
+
+        return sprintf('%d:%02d', $minutes, $remainder);
+    }
+
     public function progressRatio(int $episodeNumber, int $episodesCount): float
     {
         if ($episodesCount <= 0) {
@@ -106,7 +160,106 @@ class ArchiveScreen extends NativeComponent
 
     public function render(): View
     {
-        return view('native.archive-screen');
+        $entries = $this->buildDiaryEntries();
+        $visibleEntries = $this->filter === 'archived'
+            ? array_values(array_filter($entries, static fn (array $entry): bool => $entry['archived']))
+            : $entries;
+
+        return view('native.archive-screen', [
+            'entries' => $entries,
+            'visibleEntries' => $visibleEntries,
+            'allCount' => count($entries),
+            'archivedCount' => count($this->items),
+        ]);
+    }
+
+    /**
+     * @return list<array{
+     *     slug: string,
+     *     title: string,
+     *     poster: string,
+     *     episodeNumber: int,
+     *     episodesCount: int,
+     *     watchedCount: int,
+     *     resumeSeconds: int,
+     *     timestamp: int,
+     *     completed: bool,
+     *     archived: bool,
+     *     progress: float,
+     *     actionLabel: string,
+     *     dateParts: array{month: string, day: string, year: ?string}
+     * }>
+     */
+    private function buildDiaryEntries(): array
+    {
+        $archivedSlugs = [];
+
+        foreach ($this->items as $archivedItem) {
+            $archivedSlugs[$archivedItem['slug']] = true;
+        }
+
+        $entries = [];
+
+        foreach ($this->historyItems as $item) {
+            if (isset($archivedSlugs[$item['slug']])) {
+                continue;
+            }
+
+            $episodeNumber = max(1, (int) $item['episodeNumber']);
+            $episodesCount = max(0, (int) $item['episodesCount']);
+            $watchedCount = count($item['watched']) > 0 ? count($item['watched']) : $episodeNumber;
+            $clampedWatched = $episodesCount > 0 ? min($episodesCount, $watchedCount) : $watchedCount;
+            $resumeSeconds = max(0, (int) $item['resumeSeconds']);
+            $completed = $episodesCount > 0 && $episodeNumber >= $episodesCount && $resumeSeconds === 0;
+            $timestamp = max(0, (int) $item['updatedAt']);
+
+            $entries[] = [
+                'slug' => $item['slug'],
+                'title' => $item['title'] !== '' ? $item['title'] : $item['slug'],
+                'poster' => $item['poster'],
+                'episodeNumber' => $episodeNumber,
+                'episodesCount' => $episodesCount,
+                'watchedCount' => $clampedWatched,
+                'resumeSeconds' => $resumeSeconds,
+                'timestamp' => $timestamp,
+                'completed' => $completed,
+                'archived' => false,
+                'progress' => $completed ? 1.0 : $this->progressRatio($clampedWatched, $episodesCount),
+                'actionLabel' => $completed ? 'Watch' : 'Resume',
+                'dateParts' => $this->formatDiaryDateParts($timestamp),
+            ];
+        }
+
+        foreach ($this->items as $item) {
+            $episodeNumber = max(1, (int) $item['episodeNumber']);
+            $episodesCount = max(0, (int) $item['episodesCount']);
+            $watchedList = is_array($item['watched'] ?? null) ? $item['watched'] : [];
+            $watchedCount = count($watchedList) > 0 ? count($watchedList) : $episodeNumber;
+            $clampedWatched = $episodesCount > 0 ? min($episodesCount, $watchedCount) : $watchedCount;
+            $resumeSeconds = max(0, (int) ($item['resumeSeconds'] ?? 0));
+            $completed = $episodesCount > 0 && $episodeNumber >= $episodesCount;
+            $timestamp = max(0, (int) $item['archivedAt']);
+
+            $entries[] = [
+                'slug' => $item['slug'],
+                'title' => $item['title'] !== '' ? $item['title'] : $item['slug'],
+                'poster' => $item['poster'],
+                'episodeNumber' => $episodeNumber,
+                'episodesCount' => $episodesCount,
+                'watchedCount' => $clampedWatched,
+                'resumeSeconds' => $resumeSeconds,
+                'timestamp' => $timestamp,
+                'completed' => $completed,
+                'archived' => true,
+                'progress' => $completed ? 1.0 : $this->progressRatio($clampedWatched, $episodesCount),
+                'actionLabel' => 'Watch',
+                'dateParts' => $this->formatDiaryDateParts($timestamp),
+            ];
+        }
+
+        usort($entries, static fn (array $a, array $b): int => $b['timestamp'] <=> $a['timestamp']);
+
+        return $entries;
     }
 
     private function reloadLocalState(): void
@@ -121,11 +274,13 @@ class ArchiveScreen extends NativeComponent
 
         if (! $this->signedIn) {
             $this->items = [];
+            $this->historyItems = [];
 
             return;
         }
 
         $this->items = $this->loadLocalArchiveItems();
+        $this->historyItems = $this->loadLocalActiveHistory();
     }
 
     private function dispatchRemoteSync(): void
@@ -159,7 +314,7 @@ class ArchiveScreen extends NativeComponent
                     app(WatchHistoryService::class)->syncWithServer();
                     AppSetting::setValue(HomeScreen::SETTING_LAST_HISTORY_SYNC_MS, (string) $nowMs);
                 } catch (Throwable) {
-                    // Keep Archive screen responsive when offline or sync endpoint fails.
+                    // Keep Diary screen responsive when offline or sync endpoint fails.
                 }
             }
 
@@ -182,6 +337,7 @@ class ArchiveScreen extends NativeComponent
 
                 if (! $this->signedIn) {
                     $this->items = [];
+                    $this->historyItems = [];
 
                     return;
                 }
@@ -191,12 +347,14 @@ class ArchiveScreen extends NativeComponent
                 } else {
                     $this->items = $this->loadLocalArchiveItems();
                 }
+
+                $this->historyItems = $this->loadLocalActiveHistory();
             })
             ->failed(static function (): void {});
     }
 
     /**
-     * @return list<array{slug: string, title: string, poster: string, episodeNumber: int, episodesCount: int, archivedAt: int}>
+     * @return list<array{slug: string, title: string, poster: string, episodeNumber: int, episodesCount: int, watched: list<int>, resumeSeconds: int, archivedAt: int}>
      */
     private function loadLocalArchiveItems(): array
     {
@@ -218,6 +376,8 @@ class ArchiveScreen extends NativeComponent
                 'poster' => (string) $row->poster,
                 'episodeNumber' => max(1, (int) $row->episode_number),
                 'episodesCount' => max(0, (int) $row->episodes_count),
+                'watched' => is_array($row->watched) ? array_values(array_map('intval', $row->watched)) : [],
+                'resumeSeconds' => max(0, (int) $row->resume_seconds),
                 'archivedAt' => max(0, (int) $row->updated_at_ms),
             ];
         }
@@ -226,7 +386,21 @@ class ArchiveScreen extends NativeComponent
     }
 
     /**
-     * @return array{slug: string, title: string, poster: string, episodeNumber: int, episodesCount: int, archivedAt: int}|null
+     * @return list<array{slug: string, title: string, poster: string, episodeNumber: int, episodesCount: int, watched: list<int>, resumeSeconds: int, updatedAt: int, deleted: bool, dirty: bool, synced: bool}>
+     */
+    private function loadLocalActiveHistory(): array
+    {
+        try {
+            return array_values(
+                app(WatchHistoryService::class)->continueWatching(WatchHistoryService::HISTORY_LIMIT),
+            );
+        } catch (Throwable) {
+            return [];
+        }
+    }
+
+    /**
+     * @return array{slug: string, title: string, poster: string, episodeNumber: int, episodesCount: int, watched?: list<int>, resumeSeconds?: int, archivedAt: int}|null
      */
     private function findItem(string $slug): ?array
     {

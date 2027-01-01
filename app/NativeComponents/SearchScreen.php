@@ -10,7 +10,7 @@ use Native\Mobile\Edge\NativeComponent;
 use Throwable;
 
 /**
- * Flux Studio search, genre browse, and direct series link-paste screen.
+ * Afterlight search, genre browse, and direct series link-paste screen.
  */
 class SearchScreen extends NativeComponent
 {

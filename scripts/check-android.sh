@@ -22,7 +22,7 @@ adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1 >/dev/null
 for attempt in $(seq 1 30); do
   sleep 5
   adb exec-out uiautomator dump /dev/tty > "$SCREEN" 2>/dev/null || true
-  if grep -q "Reelflux-N" "$SCREEN"; then
+  if grep -q "Reelflux" "$SCREEN"; then
     break
   fi
   if [ "$attempt" -eq 30 ]; then

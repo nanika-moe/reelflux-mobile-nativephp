@@ -4,7 +4,7 @@
 <native:top-bar title="Google Sign-In" :show-navigation-icon="false" />
 
 <native:column class="w-full h-full bg-theme-background items-center justify-center px-4 pb-[72]">
-    <native:column class="w-full bg-theme-surface border border-theme-outline rounded-2xl p-5 items-center gap-4">
+    <native:column class="w-full bg-theme-surface border border-theme-outline-variant rounded-2xl p-6 items-center gap-4">
         @if ($status === 'processing')
             <native:activity-indicator size="lg" />
 
@@ -13,7 +13,7 @@
                     Finishing sign-in
                 </native:text>
                 <native:text class="text-sm text-theme-on-surface-variant text-center leading-snug">
-                    Verifying your Google account and syncing your watch history.
+                    Verifying your Google account and syncing your watch diary.
                 </native:text>
             </native:column>
         @else

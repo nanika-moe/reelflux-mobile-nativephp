@@ -6,7 +6,7 @@
     :a11y-label="$displayTitle"
     class="w-full"
 >
-    <native:column class="w-full gap-1.5">
+    <native:column class="w-full gap-2">
         <native:stack class="w-full aspect-[2/3] rounded-xl overflow-hidden bg-theme-surface-variant border border-theme-outline-variant">
             @if ($poster !== '')
                 <native:image
@@ -21,36 +21,34 @@
                 </native:column>
             @endif
 
-            <native:rect class="absolute bottom-0 left-0 w-full h-[64] bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
-
-            @if ($episodesCount > 0)
-                <native:row class="absolute bottom-2 right-2 items-center px-1.5 py-0.5 rounded-md bg-black/80 border border-white/15">
-                    <native:text class="text-[10] font-mono font-medium text-theme-on-surface" max-lines="1">
-                        {{ $episodesCount }} eps
+            @if ($formattedRating !== null)
+                <native:row class="absolute top-2 left-2 items-center gap-1 px-2 py-1 rounded-lg bg-black/85">
+                    <native:icon :ios="Ios::StarFill" :android="Android::Star" :size="11" color="#FFBF47" />
+                    <native:text class="text-[11] font-bold text-white" max-lines="1">
+                        {{ $formattedRating }}
                     </native:text>
                 </native:row>
             @endif
         </native:stack>
 
         <native:column class="w-full gap-0.5">
-            <native:text class="text-[13] font-semibold text-theme-on-surface leading-snug" max-lines="2">
+            <native:text class="text-[14] font-bold text-theme-on-surface leading-snug" max-lines="2">
                 {{ $displayTitle }}
             </native:text>
 
-            @if ($formattedRating !== null || $displayLanguage !== null)
-                <native:row class="items-center gap-1">
-                    @if ($formattedRating !== null)
-                        <native:icon :ios="Ios::StarFill" :android="Android::Star" :size="10" color="#FBBF24" />
-                        <native:text class="text-[11] font-mono font-medium text-theme-on-surface-variant" max-lines="1">
-                            {{ $formattedRating }}
+            @if ($episodesCount > 0 || $displayLanguage !== null)
+                <native:row class="items-center gap-1.5">
+                    @if ($episodesCount > 0)
+                        <native:text class="text-[12] text-theme-on-surface-variant" max-lines="1">
+                            {{ $episodesCount === 1 ? '1 episode' : $episodesCount.' episodes' }}
                         </native:text>
                     @endif
 
                     @if ($displayLanguage !== null)
-                        @if ($formattedRating !== null)
-                            <native:text class="text-[11] font-mono text-theme-muted" max-lines="1">·</native:text>
+                        @if ($episodesCount > 0)
+                            <native:text class="text-[12] text-theme-muted" max-lines="1">·</native:text>
                         @endif
-                        <native:text class="text-[11] font-mono text-theme-muted" max-lines="1">
+                        <native:text class="text-[12] text-theme-on-surface-variant" max-lines="1">
                             {{ $displayLanguage }}
                         </native:text>
                     @endif

@@ -158,7 +158,7 @@ it('shows the signed-in account view with sync and sign-out actions', function (
     seedAccountUser('tok_sync_77');
 
     Native::test(AccountScreen::class)
-        ->tap('Open Archive')
+        ->tap('Open Diary')
         ->assertNavigatedTo('/archive');
 });
 
@@ -325,10 +325,10 @@ it('gates the archive screen when signed out', function (): void {
     $screen = Native::test(ArchiveScreen::class)
         ->assertSet('signedIn', false)
         ->assertDontSee('Sign-in required')
-        ->assertSee('Sign in to see your archive')
-        ->assertSee('Sign in with Google')
+        ->assertSee('Sign in to see your diary')
+        ->assertSee('Continue with Google')
         ->assertSee('Browse dramas')
-        ->tap('Sign in with Google');
+        ->tap('Continue with Google');
 
     $bridge->assertCalled(
         'Browser.OpenAuth',
@@ -409,10 +409,12 @@ it('lists archived dramas and supports Restore & Play and Restore actions', func
         ->assertSet('signedIn', true)
         ->assertSee('Alpha Drama')
         ->assertSee('Beta Drama')
-        ->assertSee('Restore & Play')
+        ->assertSee('Watch')
         ->assertSee('Restore');
 
-    $screen->press('restoreOnly("beta-drama")')
+    $screen->press("setFilter('archived')")
+        ->assertSet('filter', 'archived')
+        ->press('restoreOnly("beta-drama")')
         ->assertDontSee('Beta Drama');
 
     $beta = WatchHistory::query()->where('slug', 'beta-drama')->first();
@@ -430,7 +432,8 @@ it('lists archived dramas and supports Restore & Play and Restore actions', func
     expect($continueSlugs)->toContain('alpha-drama', 'beta-drama');
 
     Native::test(ArchiveScreen::class)
-        ->assertSee('Archive is empty');
+        ->press("setFilter('archived')")
+        ->assertSee('Nothing in your archive yet');
 });
 
 it('idempotently patches Android network_security_config.xml with loopback cleartext domains', function (): void {

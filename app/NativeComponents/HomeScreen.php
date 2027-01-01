@@ -20,6 +20,8 @@ class HomeScreen extends NativeComponent
 
     private const int HISTORY_SYNC_THROTTLE_MS = 30_000;
 
+    private const int SPOTLIGHT_LIMIT = 5;
+
     public string $category = '';
 
     public int $page = 1;
@@ -41,6 +43,13 @@ class HomeScreen extends NativeComponent
      * @var array{slug: string, title: string, poster: string, episodesCount: int, rating: ?float, language: ?string, genres: list<string>, synopsis?: string}|null
      */
     public ?array $featured = null;
+
+    /**
+     * @var list<array{slug: string, title: string, poster: string, episodesCount: int, rating: ?float, language: ?string, genres: list<string>, synopsis?: string}>
+     */
+    public array $spotlightItems = [];
+
+    public int $spotlightIndex = 0;
 
     /**
      * @var list<array{slug: string, title: string, poster: string, episodesCount: int, rating: ?float, language: ?string, genres: list<string>}>
@@ -211,6 +220,38 @@ class HomeScreen extends NativeComponent
         $this->navigate('/series/'.rawurlencode($slug));
     }
 
+    public function selectSpotlight(int $index): void
+    {
+        if ($this->spotlightItems === []) {
+            return;
+        }
+
+        $clamped = max(0, min($index, count($this->spotlightItems) - 1));
+        $this->spotlightIndex = $clamped;
+        $this->featured = $this->enrichFeaturedSynopsis($this->spotlightItems[$clamped]);
+    }
+
+    public function surpriseMe(): void
+    {
+        $pool = $this->spotlightItems !== [] ? $this->spotlightItems : $this->items;
+
+        if ($pool === []) {
+            return;
+        }
+
+        $pick = $pool[array_rand($pool)];
+        $slug = trim((string) ($pick['slug'] ?? ''));
+
+        if ($slug === '') {
+            return;
+        }
+
+        $history = $this->findHistoryForSeries($slug);
+        $episode = $history !== null ? max(1, (int) $history['episodeNumber']) : 1;
+
+        $this->navigate('/watch/'.rawurlencode($slug).'/'.$episode);
+    }
+
     public function formatDuration(int $seconds): string
     {
         $clamped = max(0, $seconds);
@@ -250,8 +291,8 @@ class HomeScreen extends NativeComponent
             : null;
 
         $featuredCtaLabel = $featuredHistory !== null
-            ? 'Continue EP '.max(1, (int) $featuredHistory['episodeNumber'])
-            : 'Play Episode 1';
+            ? 'Continue episode '.max(1, (int) $featuredHistory['episodeNumber'])
+            : 'Watch episode 1';
 
         $featuredSynopsis = $this->featured !== null ? trim((string) ($this->featured['synopsis'] ?? '')) : '';
         $featuredGenresLine = $this->buildFeaturedGenresLine($this->featured);
@@ -260,9 +301,15 @@ class HomeScreen extends NativeComponent
             ? trim($this->featured['language'])
             : '';
 
+        $spotlightCount = count($this->spotlightItems);
+        $spotlightCounter = $spotlightCount > 1
+            ? sprintf('%02d / %02d', min($this->spotlightIndex, $spotlightCount - 1) + 1, $spotlightCount)
+            : null;
+
         return view('native.home-screen', [
             'categories' => $categories,
             'activeCategoryLabel' => $activeCategoryLabel,
+            'catalogHeading' => $this->category === '' ? 'The catalog' : $activeCategoryLabel,
             'continueCards' => $continueCards,
             'featuredCtaLabel' => $featuredCtaLabel,
             'featuredSynopsis' => $featuredSynopsis,
@@ -272,6 +319,9 @@ class HomeScreen extends NativeComponent
             'featuredRating' => $this->featured !== null && $this->featured['rating'] !== null
                 ? number_format((float) $this->featured['rating'], 1)
                 : null,
+            'spotlightItems' => $this->spotlightItems,
+            'spotlightIndex' => $this->spotlightIndex,
+            'spotlightCounter' => $spotlightCounter,
             'itemRows' => array_chunk($this->items, 2),
             'userInitial' => $this->userInitial(),
         ]);
@@ -354,9 +404,13 @@ class HomeScreen extends NativeComponent
             $this->hasNextPage = count($fetched) > 0;
 
             if ($this->page === 1 && $this->category === '' && $fetched !== []) {
-                $this->featured = $this->enrichFeaturedSynopsis($fetched[0]);
+                $this->spotlightItems = array_slice($fetched, 0, self::SPOTLIGHT_LIMIT);
+                $this->spotlightIndex = min($this->spotlightIndex, max(0, count($this->spotlightItems) - 1));
+                $this->featured = $this->enrichFeaturedSynopsis($this->spotlightItems[$this->spotlightIndex]);
             } elseif ($this->featured === null && $fetched !== []) {
-                $this->featured = $this->enrichFeaturedSynopsis($fetched[0]);
+                $this->spotlightItems = array_slice($fetched, 0, self::SPOTLIGHT_LIMIT);
+                $this->spotlightIndex = 0;
+                $this->featured = $this->enrichFeaturedSynopsis($this->spotlightItems[0]);
             }
 
             if ($fetched === []) {

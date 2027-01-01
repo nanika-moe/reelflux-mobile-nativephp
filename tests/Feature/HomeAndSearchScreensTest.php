@@ -232,16 +232,20 @@ it('renders the HomeScreen hero card, 13 category pills, and catalog grid cards'
 
     $screen = Native::visit('/')
         ->assertAccessible()
-        ->assertSee('Featured Drama')
+        ->assertSee('Spotlight')
+        ->assertSee('Newest')
         ->assertSee('Midnight CEO')
-        ->assertSee('60 eps')
+        ->assertSee('60 episodes')
         ->assertSee('9.5')
         ->assertSee('Romance · CEO')
-        ->assertSee('Play Episode 1')
+        ->assertSee('Watch episode 1')
         ->assertSee('Details')
+        ->assertSee('Surprise me')
+        ->assertSee('My diary')
+        ->assertSee('The catalog')
         ->assertSee('Fallen Heiress')
         ->assertSee('Page 1')
-        ->assertDontSee('Continue Watching');
+        ->assertDontSee('Up next');
 
     $chipLabels = collectChipLabels($screen->tree());
     expect($chipLabels)->toHaveCount(13);
@@ -329,12 +333,12 @@ it('shows Continue Watching rail and handles signed-out remove by deleting local
 
     $screen = Native::visit('/')
         ->assertAccessible()
-        ->assertSee('Continue Watching')
+        ->assertSee('Up next')
         ->assertSee('Local')
         ->assertSee('Old Flame')
-        ->assertSee('EP 4 / 60 · 2:05')
-        ->assertSee('EP 2 / 30 · 0:45')
-        ->assertSee('Continue EP 4')
+        ->assertSee('Episode 4 of 60 · 2:05')
+        ->assertSee('Episode 2 of 30 · 0:45')
+        ->assertSee('Continue episode 4')
         ->assertElement('progress_bar');
 
     $removeNode = findTreeNode(
@@ -384,8 +388,8 @@ it('shows Archive button and marks WatchHistory row deleted when signed in', fun
     $screen = Native::visit('/')
         ->assertAccessible()
         ->assertSee('Synced')
-        ->assertSee('Continue Watching')
-        ->assertSee('Archive')
+        ->assertSee('Up next')
+        ->assertSee('Open diary')
         ->assertSee('Old Flame');
 
     $archiveNode = findTreeNode(
@@ -461,7 +465,7 @@ it('renders HomeScreen cleanly on Android with zero accessibility or unknown ele
     $screen = Native::visit('/', platform: 'android')
         ->assertAccessible()
         ->assertSee('Midnight CEO')
-        ->assertSee('Continue Watching')
+        ->assertSee('Up next')
         ->assertSee('Fallen Heiress');
 
     expect(collectChipLabels($screen->tree()))->toHaveCount(13);

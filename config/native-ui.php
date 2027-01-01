@@ -5,78 +5,78 @@ return [
     'theme' => [
 
         'light' => [
-            'primary' => '#F6821F',
-            'on-primary' => '#0A0A0A',
+            'primary' => '#FF8F33',
+            'on-primary' => '#1D0E02',
 
-            'secondary' => '#262626',
-            'on-secondary' => '#F5F5F5',
+            'secondary' => '#212125',
+            'on-secondary' => '#FAF8F5',
 
-            'surface' => '#141414',
-            'on-surface' => '#F5F5F5',
-            'background' => '#0A0A0A',
-            'on-background' => '#F5F5F5',
+            'surface' => '#17171A',
+            'on-surface' => '#FAF8F5',
+            'background' => '#0B0B0D',
+            'on-background' => '#FAF8F5',
 
-            'surface-variant' => '#1C1C1C',
-            'on-surface-variant' => '#A1A1AA',
+            'surface-variant' => '#212125',
+            'on-surface-variant' => '#AEAAB0',
 
-            'input-fill' => '#151515',
+            'input-fill' => '#17171A',
 
-            'outline' => '#2C2C2C',
-            'outline-variant' => '#1F1F1F',
+            'outline' => '#34343B',
+            'outline-variant' => '#26262B',
 
-            'destructive' => '#EF4444',
+            'destructive' => '#FF6B62',
             'on-destructive' => '#FFFFFF',
 
-            'success' => '#22C55E',
-            'on-success' => '#052E16',
+            'success' => '#4FD787',
+            'on-success' => '#072213',
 
-            'accent' => '#FF9538',
-            'on-accent' => '#0A0A0A',
+            'accent' => '#FFBF47',
+            'on-accent' => '#1D0E02',
 
-            'card' => '#0F0F0F',
-            'on-card' => '#F5F5F5',
-            'muted' => '#8E8E98',
-            'on-muted' => '#F5F5F5',
+            'card' => '#17171A',
+            'on-card' => '#FAF8F5',
+            'muted' => '#88848C',
+            'on-muted' => '#FAF8F5',
         ],
 
         'dark' => [
-            'primary' => '#F6821F',
-            'on-primary' => '#0A0A0A',
+            'primary' => '#FF8F33',
+            'on-primary' => '#1D0E02',
 
-            'secondary' => '#262626',
-            'on-secondary' => '#F5F5F5',
+            'secondary' => '#212125',
+            'on-secondary' => '#FAF8F5',
 
-            'surface' => '#141414',
-            'on-surface' => '#F5F5F5',
-            'background' => '#0A0A0A',
-            'on-background' => '#F5F5F5',
+            'surface' => '#17171A',
+            'on-surface' => '#FAF8F5',
+            'background' => '#0B0B0D',
+            'on-background' => '#FAF8F5',
 
-            'surface-variant' => '#1C1C1C',
-            'on-surface-variant' => '#A1A1AA',
+            'surface-variant' => '#212125',
+            'on-surface-variant' => '#AEAAB0',
 
-            'input-fill' => '#151515',
+            'input-fill' => '#17171A',
 
-            'outline' => '#2C2C2C',
-            'outline-variant' => '#1F1F1F',
+            'outline' => '#34343B',
+            'outline-variant' => '#26262B',
 
-            'destructive' => '#EF4444',
+            'destructive' => '#FF6B62',
             'on-destructive' => '#FFFFFF',
 
-            'success' => '#22C55E',
-            'on-success' => '#052E16',
+            'success' => '#4FD787',
+            'on-success' => '#072213',
 
-            'accent' => '#FF9538',
-            'on-accent' => '#0A0A0A',
+            'accent' => '#FFBF47',
+            'on-accent' => '#1D0E02',
 
-            'card' => '#0F0F0F',
-            'on-card' => '#F5F5F5',
-            'muted' => '#8E8E98',
-            'on-muted' => '#F5F5F5',
+            'card' => '#17171A',
+            'on-card' => '#FAF8F5',
+            'muted' => '#88848C',
+            'on-muted' => '#FAF8F5',
         ],
 
-        'radius-sm' => 8,
-        'radius-md' => 12,
-        'radius-lg' => 16,
+        'radius-sm' => 10,
+        'radius-md' => 15,
+        'radius-lg' => 20,
         'radius-full' => 9999,
 
         'font-sm' => 13,

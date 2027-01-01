@@ -26,7 +26,7 @@
         <native:rect class="w-full h-full bg-black" />
     @endif
 
-    {{-- Interactive Touch Zones & HUD Overlay --}}
+    {{-- Interactive Touch Zones & Afterlight HUD Overlay --}}
     @if (! $hasError && ! $isLoadingStream)
         <native:column class="absolute top-0 left-0 w-full h-full justify-between">
             {{-- Top HUD Bar --}}
@@ -37,25 +37,25 @@
                             ref="btn-back"
                             @press="goBack"
                             a11y-label="Go back"
-                            class="w-[44] h-[44] rounded-full bg-black/65 border border-white/15 items-center justify-center shrink-0">
+                            class="w-[44] h-[44] rounded-full bg-black/75 border border-white/15 items-center justify-center shrink-0">
                             <native:icon :ios="Ios::ChevronLeft" :android="Android::ArrowBack" :size="20" class="text-white" />
                         </native:pressable>
 
                         <native:column class="flex-1 gap-1 px-1">
-                            <native:text class="text-sm font-bold text-white" max-lines="1">
+                            <native:text class="text-[15] font-bold text-white" max-lines="1">
                                 {{ $seriesTitle !== '' ? $seriesTitle : 'Now Playing' }}
                             </native:text>
 
                             <native:row class="items-center gap-1.5">
-                                <native:row class="items-center px-2 py-0.5 rounded-full bg-black/75 border border-white/15">
-                                    <native:text class="text-[10] font-mono font-semibold text-white" max-lines="1">
+                                <native:row class="items-center px-2.5 py-0.5 rounded-full bg-black/75 border border-white/15">
+                                    <native:text class="text-[11] font-bold text-white" max-lines="1">
                                         EP {{ $episodeNumber }} / {{ max(1, $episodesCount) }}
                                     </native:text>
                                 </native:row>
 
-                                <native:row class="items-center gap-1.5 px-2 py-0.5 rounded-full bg-black/75 border border-white/15">
+                                <native:row class="items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/75 border border-white/15">
                                     <native:rect class="w-[6] h-[6] rounded-full bg-theme-success" />
-                                    <native:text class="text-[10] font-mono font-medium text-white" max-lines="1">
+                                    <native:text class="text-[11] font-semibold text-white" max-lines="1">
                                         {{ $this->displayViaLabel() }}
                                     </native:text>
                                 </native:row>
@@ -67,7 +67,7 @@
                                 ref="btn-fullscreen"
                                 @press="openFullscreen"
                                 a11y-label="Open full-screen system player"
-                                class="w-[44] h-[44] rounded-full bg-black/65 border border-white/15 items-center justify-center">
+                                class="w-[44] h-[44] rounded-full bg-black/75 border border-white/15 items-center justify-center">
                                 <native:icon :ios="Ios::ArrowUpLeftAndArrowDownRight" :android="Android::Fullscreen" :size="18" class="text-white" />
                             </native:pressable>
 
@@ -75,7 +75,7 @@
                                 ref="btn-report"
                                 @press="openReportSheet"
                                 a11y-label="Report a problem"
-                                class="w-[44] h-[44] rounded-full bg-black/65 border border-white/15 items-center justify-center">
+                                class="w-[44] h-[44] rounded-full bg-black/75 border border-white/15 items-center justify-center">
                                 <native:icon :ios="Ios::Flag" :android="Android::Flag" :size="18" class="text-white" />
                             </native:pressable>
                         </native:row>
@@ -96,7 +96,7 @@
                     @if ($seekBurstSide === 'left' && $seekBurstSeconds > 0)
                         <native:row class="items-center gap-1.5 px-3.5 py-2 rounded-full bg-black/85 border border-theme-primary">
                             <native:icon :ios="Ios::Gobackward10" :android="Android::Replay10" :size="16" class="text-theme-primary" />
-                            <native:text class="text-xs font-mono font-bold text-white">
+                            <native:text class="text-xs font-bold text-white">
                                 -{{ $seekBurstSeconds }}s
                             </native:text>
                         </native:row>
@@ -105,7 +105,7 @@
                             ref="btn-seek-back"
                             @press="seekBackward"
                             a11y-label="Seek backward 10 seconds"
-                            class="w-[48] h-[48] rounded-full bg-black/60 border border-white/25 items-center justify-center">
+                            class="w-[48] h-[48] rounded-full bg-black/65 border border-white/25 items-center justify-center">
                             <native:icon :ios="Ios::Gobackward10" :android="Android::Replay10" :size="22" class="text-white" />
                         </native:pressable>
                     @else
@@ -123,7 +123,7 @@
                             ref="btn-play-pause"
                             @press="togglePlayPause"
                             a11y-label="{{ $playerState === 'playing' ? 'Pause video' : 'Play video' }}"
-                            class="w-[64] h-[64] rounded-full bg-black/60 border border-white/25 items-center justify-center">
+                            class="w-[64] h-[64] rounded-full bg-black/65 border border-white/25 items-center justify-center">
                             @if ($playerState === 'playing')
                                 <native:icon :ios="Ios::PauseFill" :android="Android::Pause" :size="28" class="text-white" />
                             @else
@@ -143,7 +143,7 @@
                     class="flex-1 h-full items-center justify-center">
                     @if ($seekBurstSide === 'right' && $seekBurstSeconds > 0)
                         <native:row class="items-center gap-1.5 px-3.5 py-2 rounded-full bg-black/85 border border-theme-primary">
-                            <native:text class="text-xs font-mono font-bold text-white">
+                            <native:text class="text-xs font-bold text-white">
                                 +{{ $seekBurstSeconds }}s
                             </native:text>
                             <native:icon :ios="Ios::Goforward10" :android="Android::Forward10" :size="16" class="text-theme-primary" />
@@ -153,7 +153,7 @@
                             ref="btn-seek-forward"
                             @press="seekForward"
                             a11y-label="Seek forward 10 seconds"
-                            class="w-[48] h-[48] rounded-full bg-black/60 border border-white/25 items-center justify-center">
+                            class="w-[48] h-[48] rounded-full bg-black/65 border border-white/25 items-center justify-center">
                             <native:icon :ios="Ios::Goforward10" :android="Android::Forward10" :size="22" class="text-white" />
                         </native:pressable>
                     @else
@@ -173,7 +173,7 @@
                             class="min-w-[44] min-h-[44] px-4 rounded-full bg-black/85 border border-theme-primary items-center justify-center">
                             <native:row class="items-center gap-2">
                                 <native:icon :ios="Ios::SpeakerSlashFill" :android="Android::VolumeOff" :size="16" class="text-theme-primary" />
-                                <native:text class="text-xs font-semibold text-white">
+                                <native:text class="text-xs font-bold text-white">
                                     Tap to unmute
                                 </native:text>
                             </native:row>
@@ -200,7 +200,7 @@
                                 <native:progress-bar class="flex-1" :value="$this->progressRatio()" />
                             @endif
 
-                            <native:text class="text-[11] font-mono font-semibold text-white shrink-0" max-lines="1">
+                            <native:text class="text-[12] font-bold text-white shrink-0" max-lines="1">
                                 {{ $this->formatClock($positionSeconds) }} / {{ $this->formatClock($durationSeconds) }}
                             </native:text>
                         </native:row>
@@ -212,7 +212,7 @@
                                     ref="btn-mute-toggle"
                                     @press="toggleMute"
                                     a11y-label="{{ $muted ? 'Unmute audio' : 'Mute audio' }}"
-                                    class="w-[44] h-[44] rounded-xl bg-black/65 border border-white/15 items-center justify-center shrink-0">
+                                    class="w-[44] h-[44] rounded-full bg-black/75 border border-white/15 items-center justify-center shrink-0">
                                     @if ($muted)
                                         <native:icon :ios="Ios::SpeakerSlashFill" :android="Android::VolumeOff" :size="18" class="text-theme-primary" />
                                     @else
@@ -224,29 +224,29 @@
                                     ref="btn-speed"
                                     @press="cycleSpeed"
                                     a11y-label="Playback speed {{ $this->formatSpeedLabel($playbackRate) }}"
-                                    class="min-w-[62] min-h-[44] px-3 rounded-xl bg-theme-primary/20 border border-theme-primary items-center justify-center shrink-0">
-                                    <native:text class="text-xs font-mono font-semibold text-theme-primary" max-lines="1">
+                                    class="min-w-[62] min-h-[44] px-3.5 rounded-full bg-theme-primary/20 border border-theme-primary items-center justify-center shrink-0">
+                                    <native:text class="text-xs font-bold text-theme-primary" max-lines="1">
                                         {{ $this->formatSpeedLabel($playbackRate) }}
                                     </native:text>
                                 </native:pressable>
                             </native:row>
 
                             <native:row class="items-center gap-2 pr-1 shrink-0">
-                                <native:text class="text-xs font-medium text-white" max-lines="1">Auto-next</native:text>
+                                <native:text class="text-xs font-semibold text-white" max-lines="1">Auto-next</native:text>
                                 <native:toggle native:model="autoNext" a11y-label="Auto-next episode" />
                             </native:row>
                         </native:row>
 
-                        {{-- Prev / Episodes Drawer / Next Episode Bar --}}
+                        {{-- Prev / Episodes Drawer / Next Episode Pill Bar --}}
                         <native:row class="w-full items-center gap-2">
                             <native:pressable
                                 ref="btn-prev-ep"
                                 @press="previousEpisode"
                                 a11y-label="Previous episode"
-                                class="min-w-[44] min-h-[44] px-3 rounded-xl border items-center justify-center shrink-0 {{ $episodeNumber <= 1 ? 'bg-black/40 border-white/10 opacity-40' : 'bg-theme-surface-variant border-theme-outline' }}">
+                                class="min-w-[44] min-h-[44] px-3.5 rounded-full border items-center justify-center shrink-0 {{ $episodeNumber <= 1 ? 'bg-black/60 border-white/15 opacity-35' : 'bg-theme-surface border-theme-outline' }}">
                                 <native:row class="items-center gap-1.5">
                                     <native:icon :ios="Ios::BackwardEndFill" :android="Android::SkipPrevious" :size="15" class="text-white" />
-                                    <native:text class="text-xs font-semibold text-white" max-lines="1">
+                                    <native:text class="text-xs font-bold text-white" max-lines="1">
                                         Prev
                                     </native:text>
                                 </native:row>
@@ -256,10 +256,10 @@
                                 ref="btn-episodes"
                                 @press="openEpisodeSheet"
                                 a11y-label="Open episode list"
-                                class="flex-1 min-h-[44] px-3 rounded-xl bg-theme-surface-variant border border-theme-outline items-center justify-center">
+                                class="flex-1 min-h-[44] px-3.5 rounded-full bg-theme-surface border border-theme-outline items-center justify-center">
                                 <native:row class="items-center justify-center gap-2">
                                     <native:icon :ios="Ios::ListBullet" :android="Android::FormatListNumbered" :size="16" class="text-theme-primary" />
-                                    <native:text class="text-xs font-mono font-semibold text-white" max-lines="1">
+                                    <native:text class="text-xs font-bold text-white" max-lines="1">
                                         Episodes · {{ $episodeNumber }}/{{ max(1, $episodesCount) }}
                                     </native:text>
                                 </native:row>
@@ -269,9 +269,9 @@
                                 ref="btn-next-ep"
                                 @press="nextEpisode"
                                 a11y-label="Next episode"
-                                class="min-w-[44] min-h-[44] px-3 rounded-xl border items-center justify-center shrink-0 {{ $episodesCount > 0 && $episodeNumber >= $episodesCount ? 'bg-black/40 border-white/10 opacity-40' : 'bg-theme-surface-variant border-theme-outline' }}">
+                                class="min-w-[44] min-h-[44] px-3.5 rounded-full border items-center justify-center shrink-0 {{ $episodesCount > 0 && $episodeNumber >= $episodesCount ? 'bg-black/60 border-white/15 opacity-35' : 'bg-theme-surface border-theme-outline' }}">
                                 <native:row class="items-center gap-1.5">
-                                    <native:text class="text-xs font-semibold text-white" max-lines="1">
+                                    <native:text class="text-xs font-bold text-white" max-lines="1">
                                         Next
                                     </native:text>
                                     <native:icon :ios="Ios::ForwardEndFill" :android="Android::SkipNext" :size="15" class="text-white" />
@@ -291,7 +291,7 @@
                 <native:pressable
                     @press="goBack"
                     a11y-label="Go back"
-                    class="w-[44] h-[44] rounded-full bg-black/65 border border-white/15 items-center justify-center">
+                    class="w-[44] h-[44] rounded-full bg-black/75 border border-white/15 items-center justify-center">
                     <native:icon :ios="Ios::ChevronLeft" :android="Android::ArrowBack" :size="20" class="text-white" />
                 </native:pressable>
                 <native:spacer />
@@ -299,11 +299,11 @@
 
             <native:column class="w-full items-center gap-3">
                 <native:activity-indicator size="lg" />
-                <native:text class="text-sm font-semibold text-white text-center">
+                <native:text class="text-sm font-bold text-white text-center">
                     Loading Episode {{ $episodeNumber }}...
                 </native:text>
                 @if ($seriesTitle !== '')
-                    <native:text class="text-xs font-mono text-theme-on-surface-variant text-center" max-lines="1">
+                    <native:text class="text-xs font-medium text-theme-on-surface-variant text-center" max-lines="1">
                         {{ $seriesTitle }}
                     </native:text>
                 @endif
@@ -335,8 +335,8 @@
                 @endif
             </native:row>
 
-            <native:column class="w-full bg-theme-surface border border-theme-outline rounded-2xl p-5 items-center gap-4">
-                <native:column class="w-[52] h-[52] rounded-2xl bg-theme-destructive/15 border border-theme-destructive/40 items-center justify-center">
+            <native:column class="w-full bg-theme-surface border border-theme-outline-variant rounded-2xl p-5 items-center gap-4">
+                <native:column class="w-[56] h-[56] rounded-2xl bg-theme-destructive/15 border border-theme-destructive/40 items-center justify-center">
                     <native:icon :ios="Ios::ExclamationmarkTriangleFill" :android="Android::Warning" :size="24" class="text-theme-destructive" />
                 </native:column>
 
@@ -352,13 +352,13 @@
                 @if ($streamVia !== '' && ! $seriesMissing)
                     <native:row class="items-center gap-1.5 px-3 py-1 rounded-full bg-theme-surface-variant border border-theme-outline-variant">
                         <native:rect class="w-[6] h-[6] rounded-full bg-theme-destructive" />
-                        <native:text class="text-[11] font-mono text-theme-on-surface-variant">
+                        <native:text class="text-xs font-medium text-theme-on-surface-variant">
                             Last mirror: {{ $this->displayViaLabel() }}
                         </native:text>
                     </native:row>
                 @endif
 
-                <native:column class="w-full gap-2 pt-1">
+                <native:column class="w-full gap-2.5 pt-1">
                     <native:button
                         ref="btn-refresh-stream"
                         variant="primary"
@@ -410,13 +410,15 @@
         @dismiss="closeEpisodeSheet">
         <native:column class="w-full h-full pt-2 pb-6 gap-3">
             <native:row class="w-full px-4 items-center justify-between gap-2">
-                <native:text class="text-xs font-mono font-semibold text-theme-on-surface-variant" max-lines="1">
+                <native:text class="text-xs font-medium text-theme-on-surface-variant" max-lines="1">
                     {{ count($watchedEpisodes) }} of {{ max(1, $episodesCount) }} watched
                 </native:text>
 
-                <native:text class="text-xs font-mono font-semibold text-theme-primary" max-lines="1">
-                    Current: EP {{ $episodeNumber }}
-                </native:text>
+                <native:row class="px-2.5 py-1 rounded-full bg-theme-primary/15 border border-theme-primary/40">
+                    <native:text class="text-xs font-bold text-theme-primary" max-lines="1">
+                        Current: EP {{ $episodeNumber }}
+                    </native:text>
+                </native:row>
             </native:row>
 
             @if (count($episodeRanges) > 1)
@@ -430,8 +432,8 @@
                                 native:key="range-{{ $range['index'] }}"
                                 @press="selectEpisodeRange({{ $range['index'] }})"
                                 a11y-label="Episodes {{ $range['label'] }}"
-                                class="min-w-[44] min-h-[44] px-3.5 rounded-lg border items-center justify-center {{ $isRangeActive ? 'bg-theme-primary/15 border-theme-primary' : 'bg-theme-surface-variant border-theme-outline' }}">
-                                <native:text class="text-xs font-mono font-semibold {{ $isRangeActive ? 'text-theme-primary' : 'text-theme-on-surface-variant' }}" max-lines="1">
+                                class="min-w-[44] min-h-[44] px-4 rounded-full border items-center justify-center {{ $isRangeActive ? 'bg-theme-primary border-theme-primary' : 'bg-theme-surface border-theme-outline-variant' }}">
+                                <native:text class="text-xs font-bold {{ $isRangeActive ? 'text-theme-on-primary' : 'text-theme-on-surface-variant' }}" max-lines="1">
                                     {{ $range['label'] }}
                                 </native:text>
                             </native:pressable>
@@ -442,20 +444,20 @@
 
             <native:row class="w-full px-4 items-center gap-4">
                 <native:row class="items-center gap-1.5">
-                    <native:rect class="w-[10] h-[3] rounded-full bg-theme-primary" />
-                    <native:text class="text-[11] font-mono text-theme-on-surface-variant">
+                    <native:rect class="w-[14] h-[3] rounded-full bg-theme-primary" />
+                    <native:text class="text-xs text-theme-muted">
                         Playing
                     </native:text>
                 </native:row>
                 <native:row class="items-center gap-1.5">
-                    <native:rect class="w-[6] h-[6] rounded-full bg-theme-muted" />
-                    <native:text class="text-[11] font-mono text-theme-on-surface-variant">
+                    <native:rect class="w-[6] h-[6] rounded-full bg-theme-success" />
+                    <native:text class="text-xs text-theme-muted">
                         Watched
                     </native:text>
                 </native:row>
             </native:row>
 
-            <native:lazy-grid :columns="6" :gap="6" class="w-full flex-1 px-4 pb-6">
+            <native:lazy-grid :columns="6" :gap="8" class="w-full flex-1 px-4 pb-6">
                 @foreach ($visibleEpisodes as $ep)
                     @php
                         $isPlaying = $ep === $episodeNumber;
@@ -465,15 +467,15 @@
                         native:key="ep-{{ $ep }}"
                         @press="selectEpisode({{ $ep }})"
                         a11y-label="Episode {{ $ep }}{{ $isPlaying ? ', playing' : ($isWatched ? ', watched' : '') }}"
-                        class="w-full min-h-[46] py-2 rounded-lg border items-center justify-center gap-1 {{ $isPlaying ? 'bg-theme-primary/15 border-theme-primary' : ($isWatched ? 'bg-theme-card border-theme-outline-variant' : 'bg-theme-surface-variant border-theme-outline') }}">
-                        <native:text class="text-xs font-mono font-semibold {{ $isPlaying ? 'text-theme-primary' : ($isWatched ? 'text-theme-muted' : 'text-theme-on-surface') }}" max-lines="1">
+                        class="w-full min-h-[46] py-2 rounded-xl border items-center justify-center gap-1 {{ $isPlaying ? 'bg-theme-primary/15 border-theme-primary' : ($isWatched ? 'bg-theme-surface border-theme-outline-variant' : 'bg-theme-surface-variant border-theme-outline-variant') }}">
+                        <native:text class="text-xs font-bold {{ $isPlaying ? 'text-theme-primary' : ($isWatched ? 'text-theme-on-surface-variant' : 'text-theme-on-surface') }}" max-lines="1">
                             {{ $ep }}
                         </native:text>
 
                         @if ($isPlaying)
                             <native:rect class="w-[14] h-[3] rounded-full bg-theme-primary" />
                         @elseif ($isWatched)
-                            <native:rect class="w-[5] h-[5] rounded-full bg-theme-muted" />
+                            <native:rect class="w-[5] h-[5] rounded-full bg-theme-success" />
                         @else
                             <native:rect class="w-[5] h-[5] bg-transparent" />
                         @endif
@@ -492,9 +494,9 @@
         <native:scroll-view class="w-full">
             <native:column class="w-full px-4 pt-2 pb-6 gap-3.5">
                 @if ($reportSubmitted)
-                    <native:column class="w-full bg-theme-success/10 border border-theme-success/40 rounded-2xl p-4 items-center gap-3">
+                    <native:column class="w-full bg-theme-success/10 border border-theme-success/40 rounded-2xl p-5 items-center gap-3">
                         <native:icon :ios="Ios::CheckmarkCircleFill" :android="Android::CheckCircle" :size="28" class="text-theme-success" />
-                        <native:text class="text-sm font-semibold text-theme-on-surface text-center leading-snug">
+                        <native:text class="text-sm font-bold text-theme-on-surface text-center leading-snug">
                             Thanks. We got your report for Episode {{ $episodeNumber }}.
                         </native:text>
                         <native:button
@@ -507,7 +509,7 @@
                         </native:button>
                     </native:column>
                 @else
-                    <native:text class="text-sm font-semibold text-theme-on-surface">
+                    <native:text class="text-sm font-bold text-theme-on-surface">
                         What is wrong with Episode {{ $episodeNumber }}?
                     </native:text>
 
@@ -520,7 +522,7 @@
                                 native:key="report-reason-{{ $reasonKey }}"
                                 @press="selectReportReason('{{ $reasonKey }}')"
                                 a11y-label="{{ $reasonLabel }}"
-                                class="w-full min-h-[46] px-3.5 py-2.5 rounded-xl border {{ $isSelectedReason ? 'bg-theme-primary/15 border-theme-primary' : 'bg-theme-surface-variant border-theme-outline' }}">
+                                class="w-full min-h-[46] px-3.5 py-2.5 rounded-xl border {{ $isSelectedReason ? 'bg-theme-primary/15 border-theme-primary' : 'bg-theme-surface border-theme-outline-variant' }}">
                                 <native:row class="w-full items-center gap-3">
                                     <native:column class="w-[18] h-[18] rounded-full border items-center justify-center shrink-0 {{ $isSelectedReason ? 'border-theme-primary bg-theme-primary/20' : 'border-theme-muted' }}">
                                         @if ($isSelectedReason)
@@ -530,7 +532,7 @@
                                         @endif
                                     </native:column>
 
-                                    <native:text class="flex-1 text-sm {{ $isSelectedReason ? 'font-semibold text-white' : 'text-theme-on-surface-variant' }}">
+                                    <native:text class="flex-1 text-sm {{ $isSelectedReason ? 'font-bold text-white' : 'text-theme-on-surface-variant' }}">
                                         {{ $reasonLabel }}
                                     </native:text>
                                 </native:row>
@@ -553,15 +555,15 @@
                         />
 
                         <native:row class="w-full justify-end">
-                            <native:text class="text-[11] font-mono text-theme-muted">
+                            <native:text class="text-xs text-theme-muted">
                                 {{ mb_strlen($reportNote) }}/300
                             </native:text>
                         </native:row>
                     </native:column>
 
                     @if ($reportError !== '')
-                        <native:column class="w-full bg-theme-destructive/15 border border-theme-destructive/40 rounded-xl px-3 py-2.5">
-                            <native:text class="text-xs font-medium text-theme-destructive">
+                        <native:column class="w-full bg-theme-destructive/15 border border-theme-destructive/40 rounded-xl px-3.5 py-2.5">
+                            <native:text class="text-xs font-semibold text-theme-destructive">
                                 {{ $reportError }}
                             </native:text>
                         </native:column>

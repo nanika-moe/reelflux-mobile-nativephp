@@ -19,10 +19,10 @@ class MainTabsLayout extends NativeLayout
             ->edgeBlur('hard')
             ->activeColor(theme('primary'))
             ->textColor(theme('on-surface-variant'))
-            ->backgroundColor(theme('card'))
+            ->backgroundColor(theme('surface'))
             ->add(Tab::link('Home', '/', icon: 'home')->ref('tab-home'))
             ->add(Tab::link('Search', '/search', icon: 'search')->ref('tab-search'))
-            ->add(Tab::link('Archive', '/archive', ios: Ios::Archivebox, android: Android::Inventory2)->ref('tab-archive'))
+            ->add(Tab::link('Diary', '/archive', ios: Ios::BookClosed, android: Android::AutoStories)->ref('tab-archive'))
             ->add(Tab::link('Account', '/account', ios: Ios::PersonCropCircle, android: Android::AccountCircle)->ref('tab-account'));
     }
 }
